@@ -45,6 +45,8 @@ public class BiobuzzTeleMain extends OpMode{
     private offState offState;
     private Reverse reverseState;
     private shootPollen shootPollen;
+    private shootNector shootNector;
+    private armFlipper armFlipper;
 
     public String fieldOrBot="field";
     public double defaultShootPower = -0.85;
@@ -64,6 +66,8 @@ public class BiobuzzTeleMain extends OpMode{
         caseIntake = new caseIntake(robot);
         shootPollen = new shootPollen(robot);
         currentState = robotstate.offState;
+        shootNector = new shootNector(robot);
+        armFlipper = new armFlipper(robot);
         // Follower
         // creates new field with robot at (0,0,0) by default
         follower = Constants.create(hardwareMap);
@@ -243,7 +247,7 @@ public class BiobuzzTeleMain extends OpMode{
             if (gamepad1.b || gamepad2.b){
                 reverseState.execute();
                 currentState = robotstate.reverseState;
-            }else {
+            } else {
                 switch (currentState) {
                     case caseIntake:
                         caseIntake.execute();
@@ -267,6 +271,12 @@ public class BiobuzzTeleMain extends OpMode{
                     case armFlipper:
                         armFlipper.execute();
                 }
+            }
+            if (gamepad2.dpad_down) {
+                armFlipper.execute();
+                currentState = robotstate.caseIntake;
+            } else {
+                armFlipper.stop();
             }
             if (gamepad1.xWasReleased() || gamepad2.xWasReleased()){
                 //intake OFF
@@ -295,7 +305,7 @@ public class BiobuzzTeleMain extends OpMode{
         telemetry.addData("grey right", robot.blockerWheelRight.getPower());
         telemetry.addData("grey left", robot.blockerWheelLeft.getPower());
         telemetry.addData("launch adjuster", robot.launchAdjuster.getPosition());
-        telemetry.addData("currentshootspeed", currentShootVelocity);
+        telemetry.addData("current shoot speed", currentShootVelocity);
         telemetry.addData("currentAdjuster", currentAdjust);
         telemetry.update();
     }
