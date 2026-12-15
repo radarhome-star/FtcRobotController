@@ -27,7 +27,7 @@ public class BiobuzzAutoMain extends LinearOpMode {
     private final Pose point1 = poseFactory.of(60,120 , 90);
     private final Pose point2 = poseFactory.of(16, 120, 90);
     private final Pose greenStart = poseFactory.of(8.49, 133.44, 90);
-    private final Pose greenEnd = poseFactory.of(8.5, 133.5, 90);
+    private final Pose greenEnd = poseFactory.of(8.5, 143.5, 90);
     private  final  Pose offwallstart = poseFactory.of(0,0,90);
 
     private  final  Pose offwallend = poseFactory.of(5,5,90);

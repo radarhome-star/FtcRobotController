@@ -9,8 +9,10 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.teamcode.BiobuzzAuto.AutoState;
 import org.firstinspires.ftc.teamcode.mechanisms.Reverse;
 import org.firstinspires.ftc.teamcode.mechanisms.RobotHardware;
+import org.firstinspires.ftc.teamcode.mechanisms.armFlipper;
 import org.firstinspires.ftc.teamcode.mechanisms.caseIntake;
 import org.firstinspires.ftc.teamcode.mechanisms.offState;
+import org.firstinspires.ftc.teamcode.mechanisms.shootNector;
 import org.firstinspires.ftc.teamcode.mechanisms.shootPollen;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
@@ -33,7 +35,9 @@ public class BiobuzzTeleMain extends OpMode{
         caseIntake,
         offState,
         reverseState,
-        shootPollen
+        shootPollen,
+        shootNector,
+        armFlipper
     }
     private robotstate currentState;
     private RobotHardware robot;
@@ -46,7 +50,8 @@ public class BiobuzzTeleMain extends OpMode{
     public double defaultShootPower = -0.85;
     public double defaultShootVelocity = -950;
     public double currentShootVelocity = defaultShootVelocity;
-    public double defaultAdjusterPosition = 0.49;
+    public double defaultAdjusterPosition = 0.38;
+    public double currentAdjust = defaultAdjusterPosition;
     public double nectarAdjusterPosition = 0.6;
     private ElapsedTime timer = new ElapsedTime();
 
@@ -197,21 +202,32 @@ public class BiobuzzTeleMain extends OpMode{
         telemetry.addLine("left trigger: shoot ON---right trigger: shoot OFF");
         telemetry.addLine("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~");
         if (robot.bangBang!= null) {
-            if (gamepad2.leftTriggerWasReleased()) {
+            if (gamepad1.leftTriggerWasReleased()) {
                 //shootbang shooting moter
                 robot.bangBang.setVelocity(defaultShootVelocity);
-            } else if (gamepad2.rightTriggerWasReleased()) {
+            } else if (gamepad1.rightTriggerWasReleased()) {
                 robot.bangBang.setVelocity(0);
-            } else if (gamepad1.rightBumperWasReleased() || gamepad2.rightBumperWasReleased()) {
+            } else if (gamepad1.rightBumperWasReleased()) {
                 //decrease shoot speed
                 currentShootVelocity = currentShootVelocity + 5;
                 robot.bangBang.setVelocity(currentShootVelocity);
-            } else if (gamepad1.leftBumperWasReleased() || gamepad2.leftBumperWasReleased()) {
+            } else if (gamepad1.leftBumperWasReleased() ) {
                 //increase shoot speed
                 currentShootVelocity = currentShootVelocity - 5;
                 robot.bangBang.setVelocity(currentShootVelocity);
             }
         }
+
+        if (gamepad2.rightBumperWasReleased() ) {
+            //decrease shoot speed
+            currentAdjust = currentAdjust + .05;
+
+        } else if (gamepad2.leftBumperWasReleased() ) {
+            //increase shoot speed
+            currentAdjust = currentAdjust - 5;
+
+        }
+
 
         if (robot.bangBang!= null) {
             telemetry.addData("Shoot Speed ", -robot.bangBang.getPower());
@@ -240,10 +256,16 @@ public class BiobuzzTeleMain extends OpMode{
                         break;
                     case shootPollen:
                         //shoot and hold position
-                        shootPollen.execute(defaultAdjusterPosition, currentShootVelocity);
-                        follower.setPose(start);
-                        follower.hold(start);
+                        shootPollen.execute(currentAdjust, currentShootVelocity);
+                        //keep robot spot
+                       // follower.setPose(start);
+                        //follower.hold(start);
                         break;
+                    case shootNector:
+                        shootNector.execute(currentAdjust, currentShootVelocity);
+                        break;
+                    case armFlipper:
+                        armFlipper.execute();
                 }
             }
             if (gamepad1.xWasReleased() || gamepad2.xWasReleased()){
@@ -273,7 +295,8 @@ public class BiobuzzTeleMain extends OpMode{
         telemetry.addData("grey right", robot.blockerWheelRight.getPower());
         telemetry.addData("grey left", robot.blockerWheelLeft.getPower());
         telemetry.addData("launch adjuster", robot.launchAdjuster.getPosition());
-
+        telemetry.addData("currentshootspeed", currentShootVelocity);
+        telemetry.addData("currentAdjuster", currentAdjust);
         telemetry.update();
     }
 }

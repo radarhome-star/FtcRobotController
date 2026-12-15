@@ -13,6 +13,7 @@ public class RobotHardware {
     //public CRServo outsideInTakeLeft;
     public CRServo intakeRight;
     public CRServo intakeLeft;
+    public Servo pusheruper;
     public Servo flower;
     public DcMotorEx spinner;
     public DcMotorEx pickup;
@@ -35,6 +36,7 @@ public class RobotHardware {
 
         //flower
         flower = hw.get(Servo.class, "flower"); //eh 4
+       // pusheruper = hw.get(Servo.class, "blockRight");
 
         //flipperUpper = hw.get(CRServo.class,"flipperUpper");
         blockerWheelLeft = hw.get(CRServo.class,"blockLeft"); //eh 2

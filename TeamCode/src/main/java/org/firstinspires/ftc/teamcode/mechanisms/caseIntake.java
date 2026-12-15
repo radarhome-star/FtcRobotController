@@ -22,11 +22,12 @@ public class caseIntake {
 
     public void execute() {
         robot.pickup.setPower(1);
-        robot.spinner.setPower(-1);
+        robot.spinner.setPower(0);
         robot.intakeRight.setPower(1);
         robot.intakeLeft.setPower(-1);
         robot.blockerWheelLeft.setPower(0.2);
-        robot.blockerWheelRight.setPower(1);//TODO program as continous
+        robot.blockerWheelRight.setPower(-0.2);//TODO program as continous
+        //robot.pusheruper.setPosition(1);
 
         robot.launchAdjuster.setPosition(0.7);
     }
