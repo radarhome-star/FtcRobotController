@@ -19,6 +19,7 @@ public class RobotHardware {
     public DcMotorEx pickup;
     public DcMotorEx bangBang;
     //public CRServo flipperUpper;
+    public DcMotorEx swatter;
     public CRServo blockerWheelLeft;
     public CRServo blockerWheelRight;
     public Servo launchAdjuster;
@@ -28,7 +29,7 @@ public class RobotHardware {
         pickup = hw.get(DcMotorEx.class, "pickup");
 
         bangBang = hw.get(DcMotorEx.class,"shootBang");
-
+        swatter = hw.get(DcMotorEx.class,"swatter");
         //outsideInTakeLeft = hw.get(CRServo.class, "leftMiniIntake");
         //outsideInTakeRight = hw.get(CRServo.class, "rightMiniIntake");
         intakeLeft = hw.get(CRServo.class, "intakeLeft");//ch 5

@@ -12,6 +12,8 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
+import org.firstinspires.ftc.teamcode.mechanisms.RobotHardware;
+import org.firstinspires.ftc.teamcode.mechanisms.shootPollen;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 @Autonomous(name = "BiobuzzAutoMain", preselectTeleOp = "BiobuzzTeleMain")
@@ -21,6 +23,8 @@ public class BiobuzzAutoMain extends LinearOpMode {
     public String alliance = "red";
     public String robotPath = "none";
     private final PoseFactory poseFactory = PoseFactory.degrees();
+    private RobotHardware robot;
+    private shootPollen shootPollen;
 
     private static final Pose start =
             new Pose(60, 8, Math.toRadians(90));
@@ -39,6 +43,8 @@ public class BiobuzzAutoMain extends LinearOpMode {
     private Follower follower;
 
     public void runOpMode(){
+        robot = new RobotHardware(hardwareMap);
+        shootPollen = new shootPollen(robot);
         follower = new com.pedropathing.follower.Follower(
                 new PinpointLocalizer(hardwareMap, Constants.localizerConfig),
                 new Mecanum(hardwareMap, Constants.drivetrainConfig),
@@ -62,9 +68,9 @@ public class BiobuzzAutoMain extends LinearOpMode {
             if (gamepad1.b) {
                 alliance = "red";
             }
-            if (gamepad1.yWasReleased()){
+            //if (gamepad1.yWasReleased()&& robotPath!='yellow'||robotPath!='green'){
                 robotPath = "yellow";
-            }
+           // }
             if (gamepad1.aWasReleased()){
                 robotPath = "green";
             }
@@ -86,6 +92,10 @@ public class BiobuzzAutoMain extends LinearOpMode {
         // Execute the first path and wait for it to finish
         if (robotPath.equals("yellow")) {
             follower.setPose(start);
+            //shoot wait 5 sec
+            shootPollen.start(0.38, -950);
+            sleep(5000);
+            shootPollen.stop(true);
             follower.follow(path1());
             while (opModeIsActive() && follower.isBusy()) {
                 follower.update();
@@ -96,6 +106,7 @@ public class BiobuzzAutoMain extends LinearOpMode {
             while (opModeIsActive() && follower.isBusy()) {
                 follower.update();
                 telemetryDebug(); // adds real-time debugging updates here
+                shootPollen.stop(false);
             }
             while (opModeIsActive()) {
                 follower.update();
