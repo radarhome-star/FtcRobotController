@@ -2,24 +2,23 @@ package org.firstinspires.ftc.teamcode.BiobuzzTele;
 
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
-import com.qualcomm.hardware.limelightvision.LLResult;
-import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
-import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.CRServo;
-import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.Servo;
-
+import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.teamcode.BiobuzzAuto.AutoState;
+import org.firstinspires.ftc.teamcode.mechanisms.Reverse;
+import org.firstinspires.ftc.teamcode.mechanisms.RobotHardware;
+import org.firstinspires.ftc.teamcode.mechanisms.armFlipper;
+import org.firstinspires.ftc.teamcode.mechanisms.caseIntake;
+import org.firstinspires.ftc.teamcode.mechanisms.offState;
+import org.firstinspires.ftc.teamcode.mechanisms.shootNector;
+import org.firstinspires.ftc.teamcode.mechanisms.shootPollen;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 @Disabled
 @TeleOp(name="BiobuzzTeleMain")
 public class BiobuzzTeleMain extends OpMode{
-
     // --------------------------
     // Field Coordinates
     // --------------------------
@@ -31,67 +30,85 @@ public class BiobuzzTeleMain extends OpMode{
     private Follower follower;
     private Limelight3A limelight;
     private String alliance = "unknown";
-    public DcMotorEx bangBang;
-    public DcMotorEx spinner;
-    public DcMotorEx pickup;
-    public CRServo flipperUpper;
+    public static final Pose start =
+            new Pose(0,0,90);
+    public enum robotstate{
+        caseIntake,
+        offState,
+        reverseState,
+        shootPollen,
+        shootNector,
+        armFlipper
+    }
+    private robotstate currentState;
+    private RobotHardware robot;
+    private caseIntake caseIntake;
+    private offState offState;
+    private Reverse reverseState;
+    private shootPollen shootPollen;
+
+    public String fieldOrBot="field";
+    public double defaultShootPower = -0.85;
+    public double defaultShootVelocity = -950;
+    public double currentShootVelocity = defaultShootVelocity;
+    public double defaultAdjusterPosition = 0.38;
+    public double currentAdjust = defaultAdjusterPosition;
+    public double nectarAdjusterPosition = 0.6;
+    private ElapsedTime timer = new ElapsedTime();
+
+    private boolean launchCommandLast;
     @Override
     public void init(){
+        robot = new RobotHardware(hardwareMap);
+        offState = new offState(robot);
+        reverseState = new Reverse(robot);
+        caseIntake = new caseIntake(robot);
+        shootPollen = new shootPollen(robot);
+        currentState = robotstate.offState;
         // Follower
         // creates new field with robot at (0,0,0) by default
         follower = Constants.create(hardwareMap);
         //change to last location from auto
-        follower.setPose(AutoState.lastPose);
+      // TO DO  follower.setPose(AutoState.lastPose);
 
         //get alliance from auto
         alliance = AutoState.alliance;
 
         //  Limelight setup based on alliance
-        limelight = hardwareMap.get(Limelight3A.class,"limeLight");
-        if (alliance.equals("red")){
+        //limelight = hardwareMap.get(Limelight3A.class,"limeLight");
+        /*if (alliance.equals("red")){
             limelight.pipelineSwitch(0);
         } else if (alliance.equals("blue")) {
             limelight.pipelineSwitch(1);
-        }
+        }*/
 
         telemetry.addData("Alliance", alliance);
+        //telemetry.addData("Stored X",AutoState.pos[0]);
+        //telemetry.addData("Stored Y",AutoState.pos[1]);
 
-        telemetry.addData(
-                "Stored X",
-                AutoState.lastPose.x());
-
-        telemetry.addData(
-                "Stored Y",
-                AutoState.lastPose.y());
-
-        telemetry.addData(
-                "Stored Heading",
-                Math.toDegrees(
-                        AutoState.lastPose.heading()));
-
+        telemetry.addData("Stored Heading", Math.toDegrees(AutoState.lastPose.heading()));
         telemetry.addLine("biobuzz telyop ready");
 
-        bangBang = hardwareMap.get(DcMotorEx.class,"shootBang");
-        spinner = hardwareMap.get(DcMotorEx.class,"spinner");
-        pickup = hardwareMap.get(DcMotorEx.class,"pickup");
-        flipperUpper = hardwareMap.get(CRServo.class, "flipperUpper");
         telemetry.update();
     }
+
     @Override
     public void start(){
-        limelight.start();
+        //limelight.start();
+        robot.bangBang.setVelocity(defaultShootVelocity);
+        robot.launchAdjuster.setPosition(defaultAdjusterPosition);
+        currentState = robotstate.caseIntake;
     }
 
     @Override
     public void loop() {
-
         follower.update();
 
         Pose pose = follower.pose();
 
-        double forward = -gamepad1.left_stick_y;
-        double strafe = -gamepad1.left_stick_x;
-        double rotate = gamepad1.right_stick_x;
+        double forward = -gamepad1.left_stick_y *1;
+        double strafe = -gamepad1.left_stick_x *1;
+        double rotate = gamepad1.right_stick_x*-1;
 
         double targetX;
         double targetY;
@@ -107,10 +124,10 @@ public class BiobuzzTeleMain extends OpMode{
             //add pickup
         }
 
-        double tempForward = forward * Math.cos(-heading) - strafe * Math.sin(-heading);
-        double tempStrafe = forward * Math.sin(-heading) + strafe * Math.cos(-heading);
-        forward = tempForward;
-        strafe = tempStrafe;
+      //  double tempForward = forward * Math.cos(-heading) - strafe * Math.sin(-heading);
+        //double tempStrafe = forward * Math.sin(-heading) + strafe * Math.cos(-heading);
+        //forward = tempForward;
+        //strafe = tempStrafe;
 
         if(alliance.equalsIgnoreCase("red")) {
             targetX = RED_BASKET_X;
@@ -159,41 +176,128 @@ public class BiobuzzTeleMain extends OpMode{
                     Math.toDegrees(pose.heading())
             );
         }
+        heading = follower.pose().heading();
+        double fieldCentricForward = forward * Math.cos(-heading) - strafe * Math.sin(-heading);
+        double fieldCentricStrafe = forward * Math.sin(-heading) + strafe * Math.cos(-heading);
+        if (gamepad1.backWasReleased()){
+            if (fieldOrBot.equals("field")) {
+                fieldOrBot = "bot";
+            } else {
+                 fieldOrBot = "field";
+                }
+        }
+        if (fieldOrBot.equals("field")){
+            follower.manual(fieldCentricForward,fieldCentricStrafe,rotate);
 
-        follower.manual(forward,strafe,rotate);
-
+        } else {
+            follower.manual (forward,strafe,rotate);
+        }
+        telemetry.addData("field",fieldOrBot);
+        telemetry.addData("~~~~~~~~~~~~~~~~RobotState",currentState);
         telemetry.addData("X", pose.x());
         telemetry.addData("Y", pose.y());
         telemetry.addData("Heading", pose.heading());
-        if(gamepad1.leftTriggerWasReleased()){
-            //shootbang shooting moter
-            bangBang.setPower(-0.4);
-        } else if (gamepad1.rightTriggerWasReleased()){
-            bangBang.setPower(0);
-        } else if (gamepad1.rightBumperWasReleased()){
 
-            bangBang.setPower(bangBang.getPower() +0.01);
-        }else if (gamepad1.leftBumperWasReleased()) {
+        telemetry.addLine("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~");
+        telemetry.addLine("   left bumper: +speed-----right bumper: -speed");
+        telemetry.addLine("left trigger: shoot ON---right trigger: shoot OFF");
+        telemetry.addLine("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~");
+        if (robot.bangBang!= null) {
+            if (gamepad1.leftTriggerWasReleased()) {
+                //shootbang shooting moter
+                robot.bangBang.setVelocity(defaultShootVelocity);
+            } else if (gamepad1.rightTriggerWasReleased()) {
+                robot.bangBang.setVelocity(0);
+            } else if (gamepad1.rightBumperWasReleased()) {
+                //decrease shoot speed
+                currentShootVelocity = currentShootVelocity + 5;
+                robot.bangBang.setVelocity(currentShootVelocity);
+            } else if (gamepad1.leftBumperWasReleased() ) {
+                //increase shoot speed
+                currentShootVelocity = currentShootVelocity - 5;
+                robot.bangBang.setVelocity(currentShootVelocity);
+            }
+        }
 
-            bangBang.setPower(bangBang.getPower() -0.01);
+        if (gamepad2.rightBumperWasReleased() ) {
+            //decrease shoot speed
+            currentAdjust = currentAdjust + .05;
+
+        } else if (gamepad2.leftBumperWasReleased() ) {
+            //increase shoot speed
+            currentAdjust = currentAdjust - 5;
+
         }
-        telemetry.addData("Shoot Speed ", bangBang.getPower());
-        if(gamepad1.aWasReleased()){
-            //spinner moter
-            spinner.setPower(-0.3);
-            pickup.setPower(0.5);
-            flipperUpper.setPower(-0.5);
-        } else if (gamepad1.bWasReleased()){
-            spinner.setPower(0);
-            pickup.setPower(0);
-            flipperUpper.setPower(0);
+
+
+        if (robot.bangBang!= null) {
+            telemetry.addData("Shoot Speed ", -robot.bangBang.getPower());
+            telemetry.addData("Shoot Velocity", -robot.bangBang.getVelocity());
+
+            //data for controls
+            telemetry.addLine("------------------------------------");
+            telemetry.addLine("------------Intake-Both------------ ");
+            telemetry.addLine("      [Y]  ");
+            telemetry.addLine(" [X] OFF                [B] REVERSE");
+            telemetry.addLine("      [A] ON ");
+            telemetry.addLine("------------------------------------");
+            if (gamepad1.b || gamepad2.b){
+                reverseState.execute();
+                currentState = robotstate.reverseState;
+            }else {
+                switch (currentState) {
+                    case caseIntake:
+                        caseIntake.execute();
+                        break;
+                    case offState:
+                        offState.execute();
+                        break;
+                    case reverseState:
+                        currentState = robotstate.caseIntake;
+                        break;
+                    case shootPollen:
+                        //shoot and hold position
+                        shootPollen.execute(currentAdjust, currentShootVelocity);
+                        //keep robot spot
+                       // follower.setPose(start);
+                        //follower.hold(start);
+                        break;
+                    case shootNector:
+                        shootNector.execute(currentAdjust, currentShootVelocity);
+                        break;
+                    case armFlipper:
+                        armFlipper.execute();
+                }
+            }
+            if (gamepad1.xWasReleased() || gamepad2.xWasReleased()){
+                //intake OFF
+                currentState = robotstate.offState;
+            } else if (gamepad1.aWasPressed() || gamepad2.aWasPressed()) {
+                //intake ON
+                currentState = robotstate.caseIntake;
+            } else if (gamepad2.dpad_up ){
+                //shoot
+                currentState = robotstate.shootPollen;
+            }
         }
-        if (gamepad1.xWasReleased()){
-            spinner.setPower(-1);
-        }
-        else if (gamepad1.yWasReleased()){
-            spinner.setPower(0.1);
-        }
+
+        telemetry.addLine("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~");
+        telemetry.addLine("---------Shoot---------------");
+        telemetry.addLine("         UP - shoot    ");
+        telemetry.addLine("  left                  right   ");
+        telemetry.addLine("         Down ");
+
+        telemetry.addData("robotState", currentState);
+
+        telemetry.addData("Pick up motor power: ", robot.pickup.getPower());
+        telemetry.addData("Spinner motor power: ", -robot.spinner.getPower());
+        telemetry.addData("Left Intake", robot.intakeLeft.getPower());
+        telemetry.addData("Right Intake", robot.intakeRight.getPower());
+        telemetry.addData("grey right", robot.blockerWheelRight.getPower());
+        telemetry.addData("grey left", robot.blockerWheelLeft.getPower());
+        telemetry.addData("launch adjuster", robot.launchAdjuster.getPosition());
+        telemetry.addData("currentshootspeed", currentShootVelocity);
+        telemetry.addData("currentAdjuster", currentAdjust);
         telemetry.update();
     }
 }
