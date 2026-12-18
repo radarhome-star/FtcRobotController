@@ -21,6 +21,8 @@ public class BiobuzzAutoMain extends LinearOpMode {
 
     // set alliance value based on position and can override with B
     public String alliance = "red";
+
+
     public String robotPath = "none";
     private final PoseFactory poseFactory = PoseFactory.degrees();
     private RobotHardware robot;
@@ -68,9 +70,15 @@ public class BiobuzzAutoMain extends LinearOpMode {
             if (gamepad1.b) {
                 alliance = "red";
             }
-            //if (gamepad1.yWasReleased()&& robotPath!='yellow'||robotPath!='green'){
+            if (gamepad1.yWasReleased() && "superauto".equals(robotPath)){
                 robotPath = "yellow";
-           // }
+            } else if(gamepad1.yWasReleased() && "Yellow".equals(robotPath) ){
+                robotPath = "green";
+            } else if (gamepad1.yWasReleased() && "Green".equals(robotPath)){
+                robotPath = "FlowerPath";
+            } else if (gamepad1.yWasReleased() && "FlowerPath".equals(robotPath)){
+                robotPath = "superauto";
+            }
             if (gamepad1.aWasReleased()){
                 robotPath = "green";
             }
