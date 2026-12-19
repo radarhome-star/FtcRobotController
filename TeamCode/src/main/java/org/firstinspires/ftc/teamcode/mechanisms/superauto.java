@@ -13,7 +13,7 @@ public class superauto extends OpMode {
 
         this.robot = robot;
     }
-]
+
     @Override
     public void init(){
     //    robot.

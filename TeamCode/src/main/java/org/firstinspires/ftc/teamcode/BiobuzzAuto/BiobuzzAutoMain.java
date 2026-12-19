@@ -70,17 +70,24 @@ public class BiobuzzAutoMain extends LinearOpMode {
             if (gamepad1.b) {
                 alliance = "red";
             }
-            if (gamepad1.yWasReleased() && "superauto".equals(robotPath)){
-                robotPath = "yellow";
-            } else if(gamepad1.yWasReleased() && "Yellow".equals(robotPath) ){
-                robotPath = "green";
-            } else if (gamepad1.yWasReleased() && "Green".equals(robotPath)){
-                robotPath = "FlowerPath";
-            } else if (gamepad1.yWasReleased() && "FlowerPath".equals(robotPath)){
-                robotPath = "superauto";
-            }
-            if (gamepad1.aWasReleased()){
-                robotPath = "green";
+            if (gamepad1.yWasReleased()){
+                switch (robotPath) {
+                    case "yellow":
+                        robotPath = "green";
+                        break;
+
+                    case "green":
+                        robotPath = "FlowerPath";
+                        break;
+
+                    case "FlowerPath":
+                        robotPath = "superauto";
+                        break;
+
+                    default:
+                        robotPath = "yellow";
+                        break;
+                }
             }
 
             AutoState.alliance = alliance;
