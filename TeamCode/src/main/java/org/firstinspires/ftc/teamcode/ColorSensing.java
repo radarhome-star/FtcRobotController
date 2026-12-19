@@ -34,6 +34,7 @@ public class ColorSensing extends LinearOpMode {
 
             if (blocks != null) {
                 for (HuskyLens.Block block : blocks) {
+                    // Ignore unlearned/unassigned detections (id <= 0)
                     if (block.id <= 0) {
                         continue;
                     }
@@ -52,12 +53,27 @@ public class ColorSensing extends LinearOpMode {
                 }
             }
 
+            StringBuilder seenColors = new StringBuilder();
+            if (redCount > 0) {
+                seenColors.append("Red ");
+            }
+            if (blueCount > 0) {
+                seenColors.append("Blue ");
+            }
+            if (yellowCount > 0) {
+                seenColors.append("Yellow ");
+            }
+            if (seenColors.length() == 0) {
+                seenColors.append("None");
+            }
+
+            telemetry.addData("Colors Seen", seenColors.toString().trim());
             telemetry.addData("Total Balls Seen", totalBalls);
-            telemetry.addData("Yellow (ID 1)", yellowCount);
             telemetry.addData("Red (ID 2)", redCount);
             telemetry.addData("Blue (ID 3)", blueCount);
+            telemetry.addData("Yellow (ID 1)", yellowCount);
             if (otherColorCount > 0) {
-                telemetry.addData("Other Learned IDs", otherColorCount);
+                telemetry.addData("Other IDs", otherColorCount);
             }
             telemetry.update();
         }
